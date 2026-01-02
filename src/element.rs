@@ -14,26 +14,44 @@ pub struct ElementProperties {
 }
 
 pub struct BoundingBox {
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
+    pub(crate) x: f64,
+    pub(crate) y: f64,
+    pub(crate) width: f64,
+    pub(crate) height: f64,
 }
 
-pub trait Element {
-    fn get_properties(&self) -> &ElementProperties;
-    fn render(&self, scene: &mut Scene);
-
-    fn get_bounds(&self) -> BoundingBox {
-        let properties = self.get_properties();
-        BoundingBox {
-            x: properties.x,
-            y: properties.y,
-            width: properties.width,
-            height: properties.height,
-        }
+impl BoundingBox {
+    pub fn get_center(&self) -> Point {
+        Point::new(self.x + self.width / 2.0, self.y + self.height / 2.0)
     }
 
+    pub fn x(&self) -> f64 {
+        self.x
+    }
+
+    pub fn y(&self) -> f64 {
+        self.y
+    }
+
+    pub fn width(&self) -> f64 {
+        self.width
+    }
+
+    pub fn height(&self) -> f64 {
+        self.height
+    }
+}
+
+pub trait Render {
+    fn render(&self, scene: &mut Scene);
+}
+
+pub trait Element: Render + Bounds {
+    fn get_properties(&self) -> &ElementProperties;
+}
+
+pub trait Bounds {
+    fn get_bounds(&self) -> BoundingBox;
     fn hit_test(&self, point: Point) -> bool {
         let bounds = self.get_bounds();
         point.x >= bounds.x
@@ -66,7 +84,21 @@ impl Element for Rectangle {
     fn get_properties(&self) -> &ElementProperties {
         &self.properties
     }
+}
 
+impl Bounds for Rectangle {
+    fn get_bounds(&self) -> BoundingBox {
+        let properties = self.get_properties();
+        BoundingBox {
+            x: properties.x,
+            y: properties.y,
+            width: properties.width,
+            height: properties.height,
+        }
+    }
+}
+
+impl Render for Rectangle {
     fn render(&self, scene: &mut Scene) {
         let properties = self.get_properties();
         let x0 = properties.x;

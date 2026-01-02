@@ -1,7 +1,8 @@
-use vello::peniko::{self, Color};
+use vello::peniko::Color;
 
 mod app;
 mod element;
+mod handles;
 
 fn main() {
     let mut world = app::start();
